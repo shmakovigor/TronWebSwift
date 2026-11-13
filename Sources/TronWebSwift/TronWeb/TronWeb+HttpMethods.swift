@@ -18,6 +18,8 @@ public enum TronWebRequestType: String {
     case triggerConstantContract
     case broadcastTransaction
     case getTransactionInfo
+    case getBlock
+    case getTransactionById
     
     var path: String {
         switch self {
@@ -41,6 +43,10 @@ public enum TronWebRequestType: String {
             return "/wallet/broadcasthex"
         case .getTransactionInfo:
             return "/walletsolidity/gettransactioninfobyid"
+        case .getBlock:
+            return "/wallet/getblock"
+        case .getTransactionById:
+            return "/wallet/gettransactionbyid"
         }
     }
 }
@@ -503,6 +509,6 @@ extension Protocol_Block: Decodable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.blockHeader = try container.decode(Protocol_BlockHeader.self, forKey: .blockHeader)
-        self.transactions = try container.decode([Protocol_Transaction].self, forKey: .transactions)
+        self.transactions = try container.decodeIfPresent([Protocol_Transaction].self, forKey: .transactions) ?? []
     }
 }
