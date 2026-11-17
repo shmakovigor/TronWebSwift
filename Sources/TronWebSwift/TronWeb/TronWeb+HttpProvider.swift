@@ -207,6 +207,32 @@ extension TronWebHttpProvider {
         return try await TronWebHttpProvider.POST(parameters, providerURL: providerURL, session: self.session)
     }
 
+    public func triggerConstantContract(
+        ownerAddress: Data,
+        contractAddress: Data,
+        data: Data,
+        callValue: Int64
+    ) async throws -> TronConstantCallResult {
+        let parameters: [String: Encodable] = [
+            "owner_address": ownerAddress.toHexString(),
+            "contract_address": contractAddress.toHexString(),
+            "data": data.toHexString(),
+            "call_value": callValue,
+            "visible": false
+        ]
+        let providerURL = self.url.appending(.triggerConstantContract)
+        return try await TronWebHttpProvider.POST(parameters, providerURL: providerURL, session: self.session)
+    }
+
+    public func getContract(_ address: TronAddress) async throws -> TronContractInfo {
+        let parameters: [String: Encodable] = [
+            "value": address.data.toHexString(),
+            "visible": false
+        ]
+        let providerURL = self.url.appending(.getContract)
+        return try await TronWebHttpProvider.POST(parameters, providerURL: providerURL, session: self.session)
+    }
+
     public func getTransactionById(_ id: String) async throws -> Protocol_Transaction? {
         let parameters: [String: Encodable] = [
             "value": id

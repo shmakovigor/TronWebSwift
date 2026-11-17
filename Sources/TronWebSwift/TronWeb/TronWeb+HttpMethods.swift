@@ -20,6 +20,7 @@ public enum TronWebRequestType: String {
     case getTransactionInfo
     case getBlock
     case getTransactionById
+    case getContract
     
     var path: String {
         switch self {
@@ -47,6 +48,8 @@ public enum TronWebRequestType: String {
             return "/wallet/getblock"
         case .getTransactionById:
             return "/wallet/gettransactionbyid"
+        case .getContract:
+            return "/wallet/getcontract"
         }
     }
 }
@@ -71,6 +74,48 @@ public struct TronWebConstantContractResponse: Decodable {
     
     public var result: Result?
     public var transaction: Protocol_Transaction?
+}
+
+public struct TronConstantCallResult: Decodable {
+    public struct Result: Decodable {
+        public var result: Bool?
+        public var code: String?
+        public var message: String?
+    }
+
+    public struct Receipt: Decodable {
+        public var ret: String?
+    }
+
+    public struct CallTransaction: Decodable {
+        public var ret: [Receipt]?
+    }
+
+    public var energyUsed: Int64?
+    public var result: Result?
+    public var transaction: CallTransaction?
+
+    public var isFailed: Bool {
+        result?.result == false || result?.code != nil || transaction?.ret?.first?.ret == "FAILED"
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case energyUsed = "energy_used"
+        case result
+        case transaction
+    }
+}
+
+public struct TronContractInfo: Decodable {
+    public var originAddress: String?
+    public var consumeUserResourcePercent: Int64?
+    public var originEnergyLimit: Int64?
+
+    enum CodingKeys: String, CodingKey {
+        case originAddress = "origin_address"
+        case consumeUserResourcePercent = "consume_user_resource_percent"
+        case originEnergyLimit = "origin_energy_limit"
+    }
 }
 
 public struct TronWebResponse {
