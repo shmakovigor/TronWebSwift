@@ -307,7 +307,10 @@ extension Protocol_Account: Decodable {
     
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.address = TronAddress(try container.decode(String.self, forKey: .address))!.data
+        guard let address = TronAddress(try container.decode(String.self, forKey: .address)) else {
+            throw DecodingError.dataCorruptedError(forKey: .address, in: container, debugDescription: "Invalid Tron address")
+        }
+        self.address = address.data
         if let rawValue = try? container.decodeIfPresent(String.self, forKey: .accountName) {
             self.accountName =  rawValue.data(using: .utf8) ?? Data()
         }
@@ -343,7 +346,9 @@ extension Protocol_Account: Decodable {
         if let rawValue = try? container.decodeIfPresent(Int64.self, forKey: .freeNetUsage) {
             self.freeNetUsage =  rawValue
         }
-        self.createTime = try container.decode(Int64.self, forKey: .createTime)
+        if let rawValue = try? container.decodeIfPresent(Int64.self, forKey: .createTime) {
+            self.createTime = rawValue
+        }
         if let rawValue = try? container.decodeIfPresent(Int64.self, forKey: .latestOprationTime) {
             self.latestOprationTime =  rawValue
         }
