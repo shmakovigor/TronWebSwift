@@ -287,6 +287,37 @@ extension Protocol_Account.AccountResource: Decodable {
     }
 }
 
+extension Protocol_Key: Decodable {
+    private enum CodingKeys: String, CodingKey {
+        case address
+        case weight
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        guard let address = TronAddress(try container.decode(String.self, forKey: .address)) else {
+            throw DecodingError.dataCorruptedError(forKey: .address, in: container, debugDescription: "Invalid Tron address")
+        }
+        self.address = address.data
+        self.weight = try container.decodeIfPresent(Int64.self, forKey: .weight) ?? 0
+    }
+}
+
+extension Protocol_Permission: Decodable {
+    private enum CodingKeys: String, CodingKey {
+        case permissionName = "permission_name"
+        case threshold
+        case keys
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.permissionName = try container.decodeIfPresent(String.self, forKey: .permissionName) ?? ""
+        self.threshold = try container.decodeIfPresent(Int64.self, forKey: .threshold) ?? 0
+        self.keys = try container.decodeIfPresent([Protocol_Key].self, forKey: .keys) ?? []
+    }
+}
+
 extension Protocol_Account: Decodable {
     private enum CodingKeys: String, CodingKey {
         case address
@@ -303,6 +334,7 @@ extension Protocol_Account: Decodable {
         case latestOprationTime = "latest_opration_time"
         case allowance
         case accountResource = "account_resource"
+        case ownerPermission = "owner_permission"
     }
     
     public init(from decoder: Decoder) throws {
@@ -357,6 +389,9 @@ extension Protocol_Account: Decodable {
         }
         if let rawValue = try? container.decodeIfPresent(Protocol_Account.AccountResource.self, forKey: .accountResource) {
             self.accountResource =  rawValue
+        }
+        if let rawValue = try? container.decodeIfPresent(Protocol_Permission.self, forKey: .ownerPermission) {
+            self.ownerPermission = rawValue
         }
     }
 }
